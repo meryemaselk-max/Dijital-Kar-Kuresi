@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yeni Yıl Kar Küresi</title>
+  <style>
+    :root {
+      --bg-1: #0e1629;
+      --bg-2: #24193d;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-border: rgba(255, 255, 255, 0.16);
+      --ink: #f7f4fc;
+      --muted: #c9bfe0;
+      --accent: #e5b869;
+      --accent-2: #c986e8;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(162, 122, 232, 0.25), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(235, 190, 108, 0.22), transparent 40%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding: 24px 16px 70px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1040px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fff5d6, #e7c27d, #ebd4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      margin: 8px auto 0;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #ffe9b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-gap { margin-top: 18px; }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(12, 16, 32, 0.65);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip.active {
+      background: linear-gradient(135deg, #e5b869, #b977dc);
+      color: #1b1029;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(229, 184, 105, 0.28);
+    }
+
+    .fig-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    @media (max-width: 540px) {
+      .fig-grid { grid-template-columns: 1fr; }
+    }
+
+    .fig-card {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 11px 12px;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.16s ease;
+    }
+
+    .fig-card.selected {
+      border-color: #f3cf87;
+      background: rgba(229, 184, 105, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(243, 207, 135, 0.5);
+    }
+
+    .fig-card strong { font-size: 0.9rem; }
+    .fig-card small { font-size: 0.76rem; color: var(--muted); }
+
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #ffe3a3;
+      background: rgba(255,255,255,0.18);
+    }
+
+    .swatch i {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: sticky;
+      top: 20px;
+    }
+
+    .globe-shell {
+      width: 390px;
+      max-width: 100%;
+      aspect-ratio: 390 / 460;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .globe-shell.bounce {
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+
+    .globe-shell.shake {
+      animation: globeShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-12px) scale(1.015); }
+      75% { transform: translateY(2px) scale(0.99); }
+    }
+
+    @keyframes globeShake {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      18% { transform: rotate(-6deg) translateX(-8px); }
+      36% { transform: rotate(6deg) translateX(8px); }
+      54% { transform: rotate(-4.5deg) translateX(-6px); }
+      72% { transform: rotate(4deg) translateX(5px); }
+      88% { transform: rotate(-2deg) translateX(-2px); }
+    }
+
+    canvas#globeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 28px 46px rgba(0, 0, 0, 0.48));
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f3ce87, #cf9141);
+      color: #1c1124;
+      box-shadow: 0 12px 26px rgba(207, 145, 65, 0.35);
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, #25d366, #149646);
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(20, 150, 70, 0.32);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .share-card, .recipient-card {
+      max-width: 660px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .greeting-banner {
+      background: linear-gradient(135deg, rgba(243, 206, 135, 0.18), rgba(196, 140, 240, 0.18));
+      border: 1px solid rgba(243, 206, 135, 0.42);
+      border-radius: 22px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .greeting-banner h2 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: #fff1cf;
+    }
+
+    .wish-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 18px;
+      padding: 15px 18px;
+      margin: 14px auto 18px;
+      max-width: 520px;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: #f6efff;
+    }
+
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffe9b8;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .link-box {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .link-box input { flex: 1; min-width: 220px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: #140d1d;
+      color: #ffe8b8;
+      border: 1px solid rgba(243, 206, 135, 0.45);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header id="mainHeader">
+      <h1>Yeni Yıl Kar Küresi</h1>
+      <p>Gerçekçi minyatür süsler, taşlamalı silindir kaide, <em>All I Want for Christmas Is You</em> melodisi ve WhatsApp paylaşımı.</p>
+    </header>
+
+    <!-- 1. TASARIM STÜDYOSU -->
+    <section class="view active" id="studioView">
+      <div class="studio-grid">
+        <div class="panel">
+          <h2>1. İsimler &amp; Dilek Notu</h2>
+          <div class="row-2">
+            <div>
+              <label for="fromInput">Kimden</label>
+              <input id="fromInput" type="text" maxlength="26" value="Asel" />
+            </div>
+            <div>
+              <label for="toInput">Kime (Kürenin İçinde Yazar)</label>
+              <input id="toInput" type="text" maxlength="22" value="Canım Dostum" />
+            </div>
+          </div>
+          <div class="section-gap">
+            <label for="wishInput">Yeni Yıl Dileği</label>
+            <textarea id="wishInput" maxlength="160">2027 sana sağlık, kahkahalar ve kalbini ısıtan güzel sürprizler getirsin.</textarea>
+          </div>
+
+          <h2 class="section-gap">
+            2. İç Figürler (En Fazla 2 Seçim)
+            <span id="figCount" style="font-size:0.82rem;color:var(--muted);">2 / 2 seçili</span>
+          </h2>
+          <div class="fig-grid" id="figGrid"></div>
+
+          <h2 class="section-gap">3. Küre Cam Atmosferi</h2>
+          <div class="swatch-row" id="domeSwatches"></div>
+
+          <h2 class="section-gap">4. Alt Silindir Kaide Rengi</h2>
+          <div class="swatch-row" id="baseSwatches"></div>
+
+          <h2 class="section-gap">5. Kaide Taşlama / Oyma Deseni</h2>
+          <div class="chips" id="carveChips"></div>
+
+          <h2 class="section-gap">6. Ek Süsler &amp; Kar Yoğunluğu</h2>
+          <div class="chips" id="extrasChips"></div>
+          <div class="chips section-gap" id="snowChips"></div>
+
+          <div class="actions">
+            <button class="btn btn-gold" id="goShareBtn">Link Oluştur &amp; WhatsApp'ta Gönder</button>
+          </div>
+        </div>
+
+        <div class="panel preview-stage">
+          <h2>Canlı Önizleme</h2>
+          <div class="globe-shell" id="studioGlobeShell" title="Çalkalamak için dokun">
+            <canvas id="globeCanvas" width="780" height="920"></canvas>
+          </div>
+          <div class="actions">
+            <button class="btn btn-ghost" id="studioShakeBtn">Küreyi Çalkala</button>
+            <button class="btn btn-ghost" id="studioMusicBtn">♪ Melodi Önizle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. AYRI PAYLAŞIM EKRANI -->
+    <section class="view" id="shareView">
+      <div class="panel share-card">
+        <h2>Küren Hazır! WhatsApp'ta Gönder</h2>
+        <p style="color:var(--muted);margin:0 0 14px;">
+          Linki açan kişide önce <strong>"Şu kişiden sana bir Yeni Yıl Kar Küresi var."</strong> mesajı, zıplayan küre ve <em>All I Want for Christmas Is You</em> melodisi açılır.
+        </p>
+        <div id="shareGlobeSlot" style="display:flex;justify-content:center;"></div>
+        <div class="link-box">
+          <input id="shareUrlInput" type="text" readonly />
+          <button class="btn btn-ghost" id="copyLinkBtn">Kopyala</button>
+        </div>
+        <div class="actions">
+          <a class="btn btn-wa" id="whatsappShareBtn" target="_blank" rel="noopener">WhatsApp'ta Gönder</a>
+          <button class="btn btn-ghost" id="previewRecipientBtn">Alıcı Ekranını Aç</button>
+          <button class="btn btn-ghost" id="backToStudioBtn">Düzenlemeye Dön</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ALICI EKRANI -->
+    <section class="view" id="recipientView">
+      <div class="panel recipient-card">
+        <div class="greeting-banner">
+          <h2 id="recipientGreeting"></h2>
+          <p style="margin:0;color:var(--muted);">Karları uçurmak için küreye dokun veya çalkala.</p>
+        </div>
+
+        <button class="music-pill" id="toggleMusicBtn">
+          <span>♪</span>
+          <span id="musicStatusText">All I Want for Christmas Is You • Çalmak için dokun</span>
+        </button>
+
+        <div id="recipientGlobeSlot" style="display:flex;justify-content:center;"></div>
+
+        <div class="wish-box" id="recipientWish"></div>
+
+        <div class="greeting-banner" style="margin-top:16px;">
+          <p style="margin:0 0 10px;font-weight:700;color:#fff0cc;">
+            Bu anı unutmamak için bu resmi galerinize indirin.
+          </p>
+          <button class="btn btn-gold" id="downloadGalleryBtn">Kar Küresini Galeriye İndir</button>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" id="recipientShakeBtn">Tekrar Çalkala</button>
+          <button class="btn btn-wa" id="sendYourOwnBtn">Sen de birine küre yolla</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FIGURES = [
+      { id: 'tree',     name: 'Yılbaşı Ağacı',       desc: 'Katmanlı çam, ışıklar & yıldız' },
+      { id: 'cabin',    name: 'Karlı Kulübe',        desc: 'Sıcak pencere & tüten baca' },
+      { id: 'snowman',  name: 'Kardan Adam',         desc: 'Hacimli gövde, atkı & şapka' },
+      { id: 'reindeer', name: 'Ren Geyiği',          desc: 'Dallı boynuz & kırmızı burun' },
+      { id: 'lantern',  name: 'Sıcak Fener',         desc: 'Pirinç fener & titreyen mum' },
+      { id: 'gifts',    name: 'Hediye Yığını',       desc: 'Kadife kutular & altın kurdele' },
+      { id: 'treats',   name: 'Şeker Baston & Kurabiye', desc: 'Baston şeker & zencefilli kurabiye' },
+      { id: 'kokina',   name: 'Kokina & Kış Çiçeği', desc: 'Kırmızı meyveler & çam dalları' }
+    ];
+
+    const DOME_THEMES = [
+      { id: 'ice',   name: 'Buz Mavisi',   top: '#d7f1ff', mid: '#7cb5e8', bot: '#d9ecff', glow: '#b8e4ff' },
+      { id: 'lilac', name: 'Pastel Lila',  top: '#f4e6ff', mid: '#9e72db', bot: '#e7d7ff', glow: '#e2c5ff' },
+      { id: 'gold',  name: 'Altın Krem',   top: '#fff6de', mid: '#d1a45b', bot: '#f9ebd0', glow: '#ffe29e' },
+      { id: 'night', name: 'Gece Lacivert',top: '#6b8fd6', mid: '#233669', bot: '#5674b3', glow: '#9ec0ff' },
+      { id: 'rose',  name: 'Pudra Gül',    top: '#ffe6f0', mid: '#d47ca4', bot: '#ffd6e6', glow: '#ffc2dc' },
+      { id: 'pine',  name: 'Çam Yeşili',   top: '#d9f5e8', mid: '#3f8a6e', bot: '#c5ead9', glow: '#a3ebd0' }
+    ];
+
+    const BASE_THEMES = [
+      { id: 'walnut',  name: 'Koyu Ceviz',   light: '#7c5338', main: '#4d2f1d', dark: '#29160c', trim: '#e8c479' },
+      { id: 'ivory',   name: 'Mat Fildişi',  light: '#fffaf0', main: '#ddd0bc', dark: '#9e8f79', trim: '#c79b4b' },
+      { id: 'velvet',  name: 'Bordo Kadife', light: '#a83453', main: '#6b1930', dark: '#380917', trim: '#f2cf85' },
+      { id: 'navy',    name: 'Gece Lacivert',light: '#3e5e96', main: '#20355e', dark: '#0f1b33', trim: '#ebd08b' },
+      { id: 'lilac',   name: 'Pastel Lila',  light: '#c9a6ed', main: '#8b5cc2', dark: '#543080', trim: '#fff0c2' },
+      { id: 'gold',    name: 'Altın Yaldız', light: '#ffe59e', main: '#c99438', dark: '#7a5214', trim: '#fff6d6' }
+    ];
+
+    const CARVE_STYLES = [
+      { id: 'smooth',  name: 'Düz & Parlak' },
+      { id: 'fluted',  name: 'Yatay Yivli' },
+      { id: 'riveted', name: 'Pirinç Şerit & Perçin' },
+      { id: 'diamond', name: 'Elmas Kristal Kesim' }
+    ];
+
+    const EXTRAS = [
+      { id: 'wreath', name: 'Çiçek & Kozalak' },
+      { id: 'lights', name: 'Işık Zinciri' },
+      { id: 'stars',  name: 'Altın Yıldızlar' }
+    ];
+
+    const SNOW_LEVELS = [
+      { id: 'light', name: 'Hafif Kar',   count: 55,  speed: 0.9 },
+      { id: 'mid',   name: 'Normal Kar',  count: 105, speed: 1.45 },
+      { id: 'storm', name: 'Fırtına Kar', count: 175, speed: 2.3 }
+    ];
+
+    const state = {
+      from: 'Asel',
+      to: 'Canım Dostum',
+      wish: '2027 sana sağlık, kahkahalar ve kalbini ısıtan güzel sürprizler getirsin.',
+      figures: ['tree', 'cabin'],
+      domeId: 'ice',
+      baseId: 'walnut',
+      carveId: 'diamond',
+      extras: ['wreath', 'lights', 'stars'],
+      snowId: 'mid'
+    };
+
+    const canvas = document.getElementById('globeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let swirlBoost = 0;
+    let timeSec = 0;
+    let snowflakes = [];
+
+    function initSnow() {
+      const lvl = SNOW_LEVELS.find(s => s.id === state.snowId) || SNOW_LEVELS[1];
+      snowflakes = Array.from({ length: lvl.count }, () => ({
+        x: 130 + Math.random() * 520,
+        y: 80 + Math.random() * 480,
+        r: 1.8 + Math.random() * 4.4,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: 0.6 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    // Web Audio API: Chime + All I Want for Christmas Is You melodisi
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicPlaying = false;
+
+    const AIWFCIY_NOTES = [
+      [392.00, 0.25], [493.88, 0.25], [587.33, 0.25], [659.25, 0.5],
+      [587.33, 0.25], [493.88, 0.5],  [392.00, 0.25], [440.00, 0.25],
+      [493.88, 0.25], [587.33, 0.5],  [523.25, 0.25], [493.88, 0.5],
+      [392.00, 0.25], [493.88, 0.25], [659.25, 0.25], [783.99, 0.5],
+      [739.99, 0.25], [659.25, 0.5],  [587.33, 0.25], [659.25, 0.25],
+      [587.33, 0.5],  [493.88, 0.5]
+    ];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChime() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      [880, 1174.66, 1567.98].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+        gain.gain.setValueAtTime(0.001, now + i * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + i * 0.06 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.48);
+      });
+    }
+
+    function startSong() {
+      ensureAudio();
+      stopSong();
+      musicPlaying = true;
+      let idx = 0;
+
+      const tick = () => {
+        if (!musicPlaying) return;
+        const [freq, dur] = AIWFCIY_NOTES[idx % AIWFCIY_NOTES.length];
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.95);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+        idx++;
+        musicTimer = setTimeout(tick, dur * 1000);
+      };
+
+      tick();
+      updateMusicUI();
+    }
+
+    function stopSong() {
+      musicPlaying = false;
+      if (musicTimer) {
+        clearTimeout(musicTimer);
+        musicTimer = null;
+      }
+      updateMusicUI();
+    }
+
+    function updateMusicUI() {
+      const txt = document.getElementById('musicStatusText');
+      if (txt) {
+        txt.textContent = musicPlaying
+          ? 'All I Want for Christmas Is You • Çalıyor (Durdurmak için dokun)'
+          : 'All I Want for Christmas Is You • Çalmak için dokun';
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Gerçekçi Minyatür Figür Çizimleri
+    function drawFigure(id, x, baseY, scale = 1) {
+      ctx.save();
+      ctx.translate(x, baseY);
+      ctx.scale(scale, scale);
+
+      // Yumuşak zemin gölgesi
+      ctx.fillStyle = 'rgba(18, 26, 48, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 52, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (id === 'tree') {
+        // Gövde
+        ctx.fillStyle = '#5c361f';
+        ctx.fillRect(-13, -24, 26, 28);
+        // 4 katmanlı gölgeli çam
+        const layers = [
+          { y: -18, w: 72, h: 54, c1: '#1b6b4d', c2: '#0d3d2b' },
+          { y: -50, w: 60, h: 50, c1: '#227d5a', c2: '#104934' },
+          { y: -80, w: 46, h: 46, c1: '#2b9168', c2: '#14573e' },
+          { y: -108, w: 30, h: 38, c1: '#37a879', c2: '#19694b' }
+        ];
+        layers.forEach(l => {
+          const g = ctx.createLinearGradient(-l.w, l.y - l.h, l.w, l.y);
+          g.addColorStop(0, l.c1);
+          g.addColorStop(1, l.c2);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(0, l.y - l.h);
+          ctx.lineTo(l.w, l.y);
+          ctx.lineTo(-l.w, l.y);
+          ctx.closePath();
+          ctx.fill();
+          // Kar şapkası
+          ctx.fillStyle = '#f6fbff';
+          ctx.beginPath();
+          ctx.moveTo(0, l.y - l.h);
+          ctx.lineTo(l.w * 0.42, l.y - l.h * 0.56);
+          ctx.lineTo(0, l.y - l.h * 0.42);
+          ctx.lineTo(-l.w * 0.42, l.y - l.h * 0.56);
+          ctx.closePath();
+          ctx.fill();
+        });
+        // Süs topları
+        const bulbs = [[-22, -26, '#f45b69'], [18, -32, '#ffd166'], [-14, -62, '#64dfdf'], [14, -74, '#ff99c8']];
+        bulbs.forEach(([bx, by, col]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(bx, by, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        // Tepe yıldızı
+        ctx.fillStyle = '#ffe17d';
+        ctx.beginPath();
+        ctx.arc(0, -152, 10, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (id === 'cabin') {
+        // Baca & duman
+        ctx.fillStyle = '#8d4338';
+        ctx.fillRect(22, -104, 16, 36);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath();
+        ctx.arc(32, -118, 9, 0, Math.PI * 2);
+        ctx.arc(43, -132, 13, 0, Math.PI * 2);
+        ctx.fill();
+        // Duvar
+        const wg = ctx.createLinearGradient(-56, -78, 56, 0);
+        wg.addColorStop(0, '#9e5b34');
+        wg.addColorStop(1, '#5e3119');
+        ctx.fillStyle = wg;
+        ctx.fillRect(-54, -76, 108, 76);
+        // Kapı
+        ctx.fillStyle = '#3b1e10';
+        ctx.fillRect(-12, -44, 24, 44);
+        // Sıcak pencereler
+        ctx.fillStyle = '#ffcf66';
+        ctx.fillRect(-40, -56, 20, 20);
+        ctx.fillRect(20, -56, 20, 20);
+        // Karlı çatı
+        ctx.fillStyle = '#7a252d';
+        ctx.beginPath();
+        ctx.moveTo(-68, -72);
+        ctx.lineTo(0, -118);
+        ctx.lineTo(68, -72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#f7fcff';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-66, -70);
+        ctx.lineTo(0, -116);
+        ctx.lineTo(66, -70);
+        ctx.stroke();
+      } else if (id === 'snowman') {
+        const sg = ctx.createRadialGradient(-10, -34, 6, 0, -28, 44);
+        sg.addColorStop(0, '#ffffff');
+        sg.addColorStop(1, '#c5d7eb');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(0, -32, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -78, 24, 0, Math.PI * 2);
+        ctx.fill();
+        // Atkı
+        ctx.fillStyle = '#d63b52';
+        ctx.fillRect(-20, -60, 40, 10);
+        ctx.fillRect(6, -54, 10, 26);
+        // Burun
+        ctx.fillStyle = '#f07d24';
+        ctx.beginPath();
+        ctx.moveTo(0, -80);
+        ctx.lineTo(18, -76);
+        ctx.lineTo(0, -72);
+        ctx.closePath();
+        ctx.fill();
+        // Şapka
+        ctx.fillStyle = '#24293d';
+        ctx.fillRect(-30, -101, 60, 7);
+        ctx.fillRect(-18, -126, 36, 26);
+      } else if (id === 'reindeer') {
+        ctx.strokeStyle = '#6e4226';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        // Boynuzlar
+        ctx.beginPath();
+        ctx.moveTo(-8, -96); ctx.lineTo(-24, -122); ctx.moveTo(-16, -110); ctx.lineTo(-28, -106);
+        ctx.moveTo(8, -96);  ctx.lineTo(24, -122);  ctx.moveTo(16, -110);  ctx.lineTo(28, -106);
+        ctx.stroke();
+        // Gövde & baş
+        ctx.fillStyle = '#9c633b';
+        ctx.beginPath();
+        ctx.ellipse(0, -44, 38, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, -80, 22, 0, Math.PI * 2);
+        ctx.fill();
+        // Kırmızı burun
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.arc(0, -72, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Altın zil
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(0, -56, 7, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (id === 'lantern') {
+        ctx.strokeStyle = '#e8c479';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, -114, 16, Math.PI, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#3b2c25';
+        ctx.beginPath();
+        ctx.moveTo(-36, -86); ctx.lineTo(0, -110); ctx.lineTo(36, -86); ctx.closePath();
+        ctx.fill();
+        const lg = ctx.createRadialGradient(0, -52, 4, 0, -52, 42);
+        lg.addColorStop(0, '#fff7cc');
+        lg.addColorStop(0.55, '#ffbe4f');
+        lg.addColorStop(1, '#a85a16');
+        ctx.fillStyle = lg;
+        ctx.fillRect(-26, -84, 52, 68);
+        ctx.fillStyle = '#2d1f18';
+        ctx.fillRect(-34, -16, 68, 16);
+      } else if (id === 'gifts') {
+        const boxes = [
+          { x: -24, y: -56, w: 48, h: 56, c: '#c93852', r: '#ffd166' },
+          { x: 10,  y: -42, w: 38, h: 42, c: '#5c4d9c', r: '#fff2cc' },
+          { x: -44, y: -36, w: 32, h: 36, c: '#2f856d', r: '#ffcad4' }
+        ];
+        boxes.forEach(b => {
+          ctx.fillStyle = b.c;
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          ctx.fillStyle = b.r;
+          ctx.fillRect(b.x + b.w / 2 - 4, b.y, 8, b.h);
+          ctx.fillRect(b.x, b.y + b.h / 2 - 4, b.w, 8);
+        });
+      } else if (id === 'treats') {
+        // Zencefilli kurabiye
+        ctx.fillStyle = '#b86b35';
+        ctx.beginPath();
+        ctx.arc(-18, -54, 18, 0, Math.PI * 2);
+        ctx.arc(-18, -24, 22, 0, Math.PI * 2);
+        ctx.fill();
+        // Şeker baston
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(22, -4);
+        ctx.lineTo(22, -78);
+        ctx.arc(36, -78, 14, Math.PI, 0);
+        ctx.stroke();
+        ctx.strokeStyle = '#e63946';
+        ctx.lineWidth = 5;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(22, -4);
+        ctx.lineTo(22, -78);
+        ctx.arc(36, -78, 14, Math.PI, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (id === 'kokina') {
+        ctx.strokeStyle = '#2d6a4f';
+        ctx.lineWidth = 7;
+        for (let a = -0.6; a <= 0.6; a += 0.3) {
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(Math.sin(a) * 62, -10 - Math.cos(a) * 78);
+          ctx.stroke();
+        }
+        const berries = [[-22,-66],[-6,-86],[14,-74],[28,-54],[-32,-44],[0,-52]];
+        berries.forEach(([rx, ry]) => {
+          ctx.fillStyle = '#e63946';
+          ctx.beginPath();
+          ctx.arc(rx, ry, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function drawBase(base, carveId) {
+      const cx = 390;
+      const topY = 602;
+      const h = 152;
+      const rx = 212;
+
+      ctx.save();
+      const g = ctx.createLinearGradient(cx - rx, topY, cx + rx, topY + h);
+      g.addColorStop(0, base.dark);
+      g.addColorStop(0.22, base.light);
+      g.addColorStop(0.55, base.main);
+      g.addColorStop(0.88, base.light);
+      g.addColorStop(1, base.dark);
+
+      // Silindirik gövde
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, topY);
+      ctx.lineTo(cx - rx * 1.07, topY + h);
+      ctx.quadraticCurveTo(cx, topY + h + 38, cx + rx * 1.07, topY + h);
+      ctx.lineTo(cx + rx, topY);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      // Taşlama / Oyma desenleri
+      ctx.save();
+      ctx.clip();
+      if (carveId === 'fluted') {
+        for (let x = cx - rx; x <= cx + rx; x += 22) {
+          ctx.fillStyle = 'rgba(255,255,255,0.14)';
+          ctx.fillRect(x, topY, 7, h + 36);
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.fillRect(x + 9, topY, 6, h + 36);
+        }
+      } else if (carveId === 'riveted') {
+        ctx.fillStyle = base.trim;
+        ctx.fillRect(cx - rx - 10, topY + 20, rx * 2 + 20, 9);
+        ctx.fillRect(cx - rx - 10, topY + h - 22, rx * 2 + 20, 9);
+        for (let x = cx - rx + 14; x < cx + rx; x += 26) {
+          ctx.beginPath();
+          ctx.arc(x, topY + 24.5, 4, 0, Math.PI * 2);
+          ctx.arc(x, topY + h - 17.5, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (carveId === 'diamond') {
+        ctx.strokeStyle = 'rgba(255,244,204,0.28)';
+        ctx.lineWidth = 2;
+        for (let y = topY - 40; y < topY + h + 40; y += 34) {
+          ctx.beginPath();
+          ctx.moveTo(cx - rx - 30, y);
+          ctx.lineTo(cx + rx + 30, y + 68);
+          ctx.moveTo(cx - rx - 30, y + 68);
+          ctx.lineTo(cx + rx + 30, y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // Üst halka
+      ctx.fillStyle = base.trim;
+      ctx.beginPath();
+      ctx.ellipse(cx, topY + 6, rx + 8, 28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ön pirinç etiket
+      ctx.fillStyle = '#fff3d1';
+      ctx.beginPath();
+      ctx.roundRect(cx - 118, topY + 56, 236, 54, 12);
+      ctx.fill();
+      ctx.strokeStyle = base.trim;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#2d1c12';
+      ctx.font = '700 18px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`2027 • ${(state.from || 'Sevgiyle').trim()}`, cx, topY + 90);
+
+      ctx.restore();
+    }
+
+    function renderFrame() {
+      timeSec += 0.025;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const dome = DOME_THEMES.find(d => d.id === state.domeId) || DOME_THEMES[0];
+      const base = BASE_THEMES.find(b => b.id === state.baseId) || BASE_THEMES[0];
+      const snowLvl = SNOW_LEVELS.find(s => s.id === state.snowId) || SNOW_LEVELS[1];
+
+      const cx = 390;
+      const cy = 345;
+      const r = 278;
+
+      // Dış hale
+      const aura = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.25);
+      aura.addColorStop(0, dome.glow + '38');
+      aura.addColorStop(1, 'transparent');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cam küre içi
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      const sky = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+      sky.addColorStop(0, dome.top);
+      sky.addColorStop(0.55, dome.mid);
+      sky.addColorStop(1, dome.bot);
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Kar zemini
+      ctx.fillStyle = '#f5fbff';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + r - 38, r * 1.08, 72, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // İsim kürenin içinde net kış temalı
+      const recipientName = (state.to || 'Canım Dostum').trim();
+      ctx.save();
+      ctx.font = 'italic 700 44px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(18, 28, 52, 0.35)';
+      ctx.fillText(recipientName, cx, cy - 168);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = 'rgba(255, 239, 198, 0.9)';
+      ctx.shadowBlur = 16;
+      ctx.fillText(recipientName, cx, cy - 171);
+      ctx.restore();
+
+      // Işık zinciri
+      if (state.extras.includes('lights')) {
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 190, cy - 110);
+        ctx.quadraticCurveTo(cx, cy - 58, cx + 190, cy - 110);
+        ctx.stroke();
+        for (let i = -5; i <= 5; i++) {
+          const lx = cx + i * 34;
+          const ly = cy - 92 + Math.abs(i) * 4;
+          ctx.fillStyle = i % 2 === 0 ? '#ffe680' : '#ff9ebb';
+          ctx.beginPath();
+          ctx.arc(lx, ly, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Figürler (en fazla 2)
+      const figs = state.figures.slice(0, 2);
+      const baseY = cy + r - 56;
+      if (figs.length === 1) {
+        drawFigure(figs[0], cx, baseY, 1.18);
+      } else if (figs.length === 2) {
+        drawFigure(figs[0], cx - 96, baseY, 0.98);
+        drawFigure(figs[1], cx + 96, baseY, 0.98);
+      }
+
+      // Çiçek & kozalak çelengi
+      if (state.extras.includes('wreath')) {
+        ctx.strokeStyle = '#3b825d';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(cx, cy + r - 20, 128, Math.PI * 1.14, Math.PI * 1.86);
+        ctx.stroke();
+        for (let a = Math.PI * 1.18; a <= Math.PI * 1.82; a += 0.22) {
+          const wx = cx + Math.cos(a) * 128;
+          const wy = cy + r - 20 + Math.sin(a) * 128;
+          ctx.fillStyle = '#e63946';
+          ctx.beginPath();
+          ctx.arc(wx, wy, 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Kar taneleri (çalkalanınca hızlanır)
+      swirlBoost = Math.max(0, swirlBoost - 0.03);
+      snowflakes.forEach(f => {
+        const swirlX = Math.sin(timeSec * 2.2 + f.phase) * (0.9 + swirlBoost * 5.5);
+        f.x += f.vx + swirlX;
+        f.y += f.vy * snowLvl.speed + swirlBoost * 2.8;
+        if (f.y > cy + r - 10) { f.y = cy - r + 12; f.x = cx - r + Math.random() * r * 2; }
+        if (f.x < cx - r) f.x = cx + r;
+        if (f.x > cx + r) f.x = cx - r;
+
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Altın yıldızlar
+      if (state.extras.includes('stars')) {
+        const stars = [[cx - 165, cy - 20], [cx + 168, cy - 42], [cx - 120, cy + 120], [cx + 145, cy + 115]];
+        stars.forEach(([sx, sy], i) => {
+          ctx.fillStyle = `rgba(255, 233, 150, ${0.55 + 0.35 * Math.sin(timeSec * 3 + i)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Cam parlama yansıması
+      const shine = ctx.createLinearGradient(cx - r, cy - r, cx + r * 0.2, cy + r * 0.3);
+      shine.addColorStop(0, 'rgba(255,255,255,0.42)');
+      shine.addColorStop(0.45, 'rgba(255,255,255,0.04)');
+      shine.addColorStop(1, 'transparent');
+      ctx.fillStyle = shine;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      ctx.restore();
+
+      // Dış cam konturu
+      ctx.strokeStyle = 'rgba(255,255,255,0.68)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawBase(base, state.carveId);
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    function shakeGlobe(shellEl) {
+      playChime();
+      swirlBoost = 1.6;
+      shellEl.classList.remove('shake');
+      void shellEl.offsetWidth;
+      shellEl.classList.add('shake');
+    }
+
+    // UI Kurulumu
+    function renderControls() {
+      const figGrid = document.getElementById('figGrid');
+      figGrid.innerHTML = FIGURES.map(f => {
+        const sel = state.figures.includes(f.id);
+        return `<button type="button" class="fig-card ${sel ? 'selected' : ''}" data-fig="${f.id}">
+          <strong>${f.name}</strong><small>${f.desc}</small>
+        </button>`;
+      }).join('');
+      figGrid.querySelectorAll('.fig-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.fig;
+          if (state.figures.includes(id)) {
+            if (state.figures.length > 1) {
+              state.figures = state.figures.filter(x => x !== id);
+            }
+          } else if (state.figures.length < 2) {
+            state.figures.push(id);
+          } else {
+            showToast('En fazla 2 figür seçebilirsin');
+            return;
+          }
+          renderControls();
+        });
+      });
+      document.getElementById('figCount').textContent = `${state.figures.length} / 2 seçili`;
+
+      const domeRow = document.getElementById('domeSwatches');
+      domeRow.innerHTML = DOME_THEMES.map(d => `
+        <button type="button" class="swatch ${d.id === state.domeId ? 'active' : ''}" data-dome="${d.id}">
+          <i style="background:${d.mid}"></i>${d.name}
+        </button>
+      `).join('');
+      domeRow.querySelectorAll('.swatch').forEach(b => b.addEventListener('click', () => {
+        state.domeId = b.dataset.dome; renderControls();
+      }));
+
+      const baseRow = document.getElementById('baseSwatches');
+      baseRow.innerHTML = BASE_THEMES.map(b => `
+        <button type="button" class="swatch ${b.id === state.baseId ? 'active' : ''}" data-base="${b.id}">
+          <i style="background:${b.main}"></i>${b.name}
+        </button>
+      `).join('');
+      baseRow.querySelectorAll('.swatch').forEach(b => b.addEventListener('click', () => {
+        state.baseId = b.dataset.base; renderControls();
+      }));
+
+      const carveChips = document.getElementById('carveChips');
+      carveChips.innerHTML = CARVE_STYLES.map(c => `
+        <button type="button" class="chip ${c.id === state.carveId ? 'active' : ''}" data-carve="${c.id}">${c.name}</button>
+      `).join('');
+      carveChips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        state.carveId = c.dataset.carve; renderControls();
+      }));
+
+      const extrasChips = document.getElementById('extrasChips');
+      extrasChips.innerHTML = EXTRAS.map(e => `
+        <button type="button" class="chip ${state.extras.includes(e.id) ? 'active' : ''}" data-extra="${e.id}">${e.name}</button>
+      `).join('');
+      extrasChips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        const id = c.dataset.extra;
+        state.extras = state.extras.includes(id)
+          ? state.extras.filter(x => x !== id)
+          : [...state.extras, id];
+        renderControls();
+      }));
+
+      const snowChips = document.getElementById('snowChips');
+      snowChips.innerHTML = SNOW_LEVELS.map(s => `
+        <button type="button" class="chip ${s.id === state.snowId ? 'active' : ''}" data-snow="${s.id}">${s.name}</button>
+      `).join('');
+      snowChips.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        state.snowId = c.dataset.snow; initSnow(); renderControls();
+      }));
+    }
+
+    function encodeShare() {
+      const packed = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      return `${location.origin}${location.pathname}#globe=${packed}`;
+    }
+
+    function decodeShare() {
+      if (!location.hash.startsWith('#globe=')) return false;
+      try {
+        const json = decodeURIComponent(escape(atob(location.hash.slice(7))));
+        Object.assign(state, JSON.parse(json));
+        state.figures = (state.figures || ['tree']).slice(0, 2);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+    }
+
+    function moveGlobeTo(slotId, bouncing) {
+      const shell = document.getElementById('studioGlobeShell');
+      document.getElementById(slotId).appendChild(shell);
+      shell.classList.toggle('bounce', bouncing);
+    }
+
+    function openShareScreen() {
+      const url = encodeShare();
+      document.getElementById('shareUrlInput').value = url;
+      const sender = (state.from || 'Biri').trim();
+      const msg = `${sender} kişisinden sana bir Yeni Yıl Kar Küresi var. Açmak için: ${url}`;
+      document.getElementById('whatsappShareBtn').href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      moveGlobeTo('shareGlobeSlot', false);
+      switchView('shareView');
+    }
+
+    function openRecipientScreen() {
+      const sender = (state.from || 'Biri').trim();
+      document.getElementById('mainHeader').style.display = 'none';
+      document.getElementById('recipientGreeting').textContent = `${sender} kişisinden sana bir Yeni Yıl Kar Küresi var.`;
+      document.getElementById('recipientWish').textContent = state.wish;
+      moveGlobeTo('recipientGlobeSlot', true);
+      switchView('recipientView');
+      swirlBoost = 1.4;
+      startSong();
+    }
+
+    // Olay Bağlantıları
+    document.getElementById('fromInput').addEventListener('input', e => state.from = e.target.value);
+    document.getElementById('toInput').addEventListener('input', e => state.to = e.target.value);
+    document.getElementById('wishInput').addEventListener('input', e => state.wish = e.target.value);
+
+    const shellEl = document.getElementById('studioGlobeShell');
+    shellEl.addEventListener('click', () => {
+      shakeGlobe(shellEl);
+      if (document.getElementById('recipientView').classList.contains('active') && !musicPlaying) {
+        startSong();
+      }
+    });
+
+    document.getElementById('studioShakeBtn').addEventListener('click', () => shakeGlobe(shellEl));
+    document.getElementById('studioMusicBtn').addEventListener('click', () => {
+      if (musicPlaying) stopSong(); else startSong();
+    });
+
+    document.getElementById('goShareBtn').addEventListener('click', openShareScreen);
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('shareUrlInput').value);
+      showToast('Link kopyalandı');
+    });
+
+    document.getElementById('previewRecipientBtn').addEventListener('click', openRecipientScreen);
+    document.getElementById('backToStudioBtn').addEventListener('click', () => {
+      stopSong();
+      moveGlobeTo('previewStageSlotOrBack', false);
+      document.querySelector('.preview-stage').insertBefore(shellEl, document.querySelector('.preview-stage .actions'));
+      switchView('studioView');
+    });
+
+    document.getElementById('toggleMusicBtn').addEventListener('click', () => {
+      if (musicPlaying) stopSong(); else startSong();
+    });
+
+    document.getElementById('recipientShakeBtn').addEventListener('click', () => shakeGlobe(shellEl));
+
+    document.getElementById('downloadGalleryBtn').addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `yeni-yil-kar-kuresi-${(state.to || 'ani').toLowerCase().replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Kar küresi resmi galeriye/cihaza indirildi');
+    });
+
+    document.getElementById('sendYourOwnBtn').addEventListener('click', () => {
+      stopSong();
+      location.hash = '';
+      document.getElementById('mainHeader').style.display = 'block';
+      document.querySelector('.preview-stage').insertBefore(shellEl, document.querySelector('.preview-stage .actions'));
+      shellEl.classList.remove('bounce');
+      switchView('studioView');
+    });
+
+    renderControls();
+    initSnow();
+    renderFrame();
+
+    if (decodeShare()) {
+      document.getElementById('fromInput').value = state.from;
+      document.getElementById('toInput').value = state.to;
+      document.getElementById('wishInput').value = state.wish;
+      renderControls();
+      openRecipientScreen();
+    }
+  </script>
+</body>
+</html>
